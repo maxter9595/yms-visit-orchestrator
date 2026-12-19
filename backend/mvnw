@@ -5,15 +5,16 @@ set -e
 MVN_VERSION="3.9.9"
 MAVEN_BASE="${HOME}/.m2/wrapper/dists"
 MAVEN_HOME="${MAVEN_BASE}/apache-maven-${MVN_VERSION}"
-MAVEN_URL="https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/${MVN_VERSION}/apache-maven-${MVN_VERSION}-bin.zip"
+# Google Maven Central mirror to avoid repo.maven.apache.org rate limiting (HTTP 429).
+MAVEN_URL="https://maven-central.storage-download.googleapis.com/maven2/org/apache/maven/apache-maven/${MVN_VERSION}/apache-maven-${MVN_VERSION}-bin.zip"
 
 if [ ! -x "${MAVEN_HOME}/bin/mvn" ]; then
   echo "Downloading Apache Maven ${MVN_VERSION} ..."
   mkdir -p "${MAVEN_BASE}"
   if command -v curl >/dev/null 2>&1; then
-    curl -fsSL "${MAVEN_URL}" -o "${MAVEN_BASE}/maven.zip"
+    curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors "${MAVEN_URL}" -o "${MAVEN_BASE}/maven.zip"
   elif command -v wget >/dev/null 2>&1; then
-    wget -q "${MAVEN_URL}" -O "${MAVEN_BASE}/maven.zip"
+    wget -q --tries 5 --waitretry 2 "${MAVEN_URL}" -O "${MAVEN_BASE}/maven.zip"
   else
     echo "curl or wget is required to download Maven" >&2
     exit 1
