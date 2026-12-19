@@ -22,6 +22,8 @@
         <resilience4j.version>2.2.0</resilience4j.version>
         <bucket4j.version>8.10.1</bucket4j.version>
         <jjwt.version>0.12.6</jjwt.version>
+        <!-- Overrides the Spring Boot BOM-managed Testcontainers version for Docker 29 (API 1.44+) compatibility. -->
+        <testcontainers.version>1.21.4</testcontainers.version>
     </properties>
 
     <dependencies>

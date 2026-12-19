@@ -9,7 +9,7 @@
 док → погрузка/разгрузка → выезд.
 
 - **Backend**: Spring Boot 3, Java 21, Maven, PostgreSQL 16, Flyway, Kafka, Redis,
-  JWT/RBAC, Bucket4j, Resilience4j, Micrometer/Prometheus/Grafana, Testcontainers.
+  JWT/RBAC, Bucket4j, Resilience4j, Micrometer/Prometheus/Grafana, Testcontainers 1.21.4.
 - **Frontend**: опционален (одна страница визуализации генплана, Next.js 15 + React 19).
 - **Style**: Modular Monolith + Event-Driven + Clean Architecture (упрощённо).
 
@@ -241,6 +241,8 @@ bearer-схема (кнопка «Authorize» в Swagger UI).
 CI: GitHub Actions (`.github/workflows/ci.yml`). Node 22, `npm ci`, Maven Wrapper (`./mvnw`).
 Шаги: `./mvnw test` (backend) + JaCoCo-артефакт, `npm ci && npm test && npm run build`
 (frontend), `docker compose config -q` (валидация compose). Кэши: Maven (`~/.m2`), npm (`package-lock.json`).
+
+Testcontainers 1.21.4 — совместимость с Docker 29 (API 1.44+); GitHub Actions `ubuntu-latest` требует API ≥ 1.40.
 
 ## Coverage (JaCoCo)
 
