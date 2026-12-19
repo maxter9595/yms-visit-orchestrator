@@ -1,0 +1,24 @@
+#!/bin/sh
+# Simplified Maven wrapper: downloads Apache Maven on first use, then delegates to mvn.
+set -e
+
+MVN_VERSION="3.9.9"
+MAVEN_BASE="${HOME}/.m2/wrapper/dists"
+MAVEN_HOME="${MAVEN_BASE}/apache-maven-${MVN_VERSION}"
+MAVEN_URL="https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/${MVN_VERSION}/apache-maven-${MVN_VERSION}-bin.zip"
+
+if [ ! -x "${MAVEN_HOME}/bin/mvn" ]; then
+  echo "Downloading Apache Maven ${MVN_VERSION} ..."
+  mkdir -p "${MAVEN_BASE}"
+  if command -v curl >/dev/null 2>&1; then
+    curl -fsSL "${MAVEN_URL}" -o "${MAVEN_BASE}/maven.zip"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -q "${MAVEN_URL}" -O "${MAVEN_BASE}/maven.zip"
+  else
+    echo "curl or wget is required to download Maven" >&2
+    exit 1
+  fi
+  unzip -q -o "${MAVEN_BASE}/maven.zip" -d "${MAVEN_BASE}"
+fi
+
+exec "${MAVEN_HOME}/bin/mvn" "$@"

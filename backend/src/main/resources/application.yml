@@ -1,0 +1,93 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: yms-visit-orchestrator
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/yms}
+    username: ${DB_USERNAME:yms}
+    password: ${DB_PASSWORD:yms}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+    consumer:
+      group-id: yms-orchestrator
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: record
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+jwt:
+  secret: ${JWT_SECRET:change-me-in-production-0123456789abcdef0123456789abcdef0123456789abcdef}
+  access-token-ttl-seconds: ${JWT_ACCESS_TTL:7200}
+  refresh-token-ttl-seconds: ${JWT_REFRESH_TTL:604800}
+
+yms:
+  kafka:
+    retry:
+      initial-interval-ms: 1000
+      multiplier: 2.0
+      max-interval-ms: 32000
+      max-elapsed-ms: 60000
+  rate-limit:
+    enabled: ${YMS_RATE_LIMIT_ENABLED:true}
+    capacity: ${YMS_RATE_LIMIT_CAPACITY:100}
+    refill-tokens: ${YMS_RATE_LIMIT_REFILL:100}
+    refill-duration-seconds: ${YMS_RATE_LIMIT_REFILL_SECONDS:60}
+  yard:
+    gate-entry: { x: 187, y: 320 }
+    gate-exit: { x: 541, y: 320 }
+    yard-zone: { x: 204, y: 190, width: 320, height: 180 }
+    docks:
+      - { id: 1, name: "Dock 1", x: 265, y: 70 }
+      - { id: 2, name: "Dock 2", x: 350, y: 70 }
+      - { id: 3, name: "Dock 3", x: 435, y: 70 }
+      - { id: 4, name: "Dock 4", x: 520, y: 70 }
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+resilience4j:
+  retry:
+    instances:
+      gate:
+        max-attempts: 3
+        wait-duration: 200ms
+
+logging:
+  level:
+    com.yms.orchestrator: INFO
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
