@@ -1,6 +1,6 @@
 # YMS Visit Orchestrator
 
-[![CI](https://github.com/maxter9595/yms-visit-orchestrator/actions/workflows/ci.yml/badge.svg)](https://github.com/maxter9595/yms-visit-orchestrator/actions/workflows/ci.yml)
+[![CI](https://github.com/maxter9595/yms-visit-orchestrator/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/maxter9595/yms-visit-orchestrator/actions/workflows/ci.yml)
 
 Репозиторий: https://github.com/maxter9595/yms-visit-orchestrator
 
@@ -32,7 +32,7 @@ cd backend && ./mvnw test
 k6 run k6/load-test.js
 ```
 
-> `./mvnw` — обёртка Maven (скачивает Maven при первом запуске); используйте её вместо `mvn`.
+> `./mvnw` — обёртка Maven (скачивает Maven при первом запуске); используйте её вместо `mvn`. Файл `mvnw` помечен executable (`100755`) в Git.
 
 Эндпоинты:
 
@@ -167,6 +167,8 @@ Grafana-дашборд (`grafana/dashboards/yms-dashboard.json`) содержи�
 - `rate(visit_error_rate_total[5m]) > 0.05` — высокая частота ошибок;
 - `outbox_pending > 100` — отставание outbox.
 
+Grafana-дашборд содержит панель **Rate Limit Rejections** (`sum(rate(rate_limit_rejected_total[5m]))`) + алерт `> 1 req/sec`.
+
 ## Security (JWT + RBAC)
 
 - `POST /api/auth/login` — Access (2 ч) + Refresh (7 дн) JWT; `POST /api/auth/refresh` — обновление пары.
@@ -243,6 +245,8 @@ CI: GitHub Actions (`.github/workflows/ci.yml`). Node 22, `npm ci`, Maven Wrappe
 (frontend), `docker compose config -q` (валидация compose). Кэши: Maven (`~/.m2`), npm (`package-lock.json`).
 
 Testcontainers 1.21.4 — совместимость с Docker 29 (API 1.44+); GitHub Actions `ubuntu-latest` требует API ≥ 1.40.
+
+**Maven Central mirror:** `backend/.mvn/wrapper/maven-wrapper.properties` использует Google Maven Central mirror (`maven-central.storage-download.googleapis.com`) — обход rate limiting (HTTP 429) на `repo.maven.apache.org` в GitHub Actions.
 
 ## Coverage (JaCoCo)
 
