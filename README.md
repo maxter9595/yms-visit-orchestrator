@@ -61,6 +61,7 @@ k6 run k6/load-test.js
 | `YardSlot` | id, time_from, time_to, status (FREE/BOOKED/EXPIRED), dock_id | тайм-слот двора |
 | `OutboxEvent` | id, aggregate_type, aggregate_id, event_type, payload (JSONB), created_at, published_at | transactional outbox |
 | `ProcessedShipment` | id, shipment_id (unique), visit_id, processed_at | идемпотентность входящих TMS-событий |
+| `IdempotencyKey` | id, idempotency_key (unique), response_body, created_at | идемпотентность POST /api/visits |
 
 ## FSM визита
 
@@ -122,7 +123,7 @@ sequenceDiagram
 |---|-----------|-----------------|------|
 | 1 | Нельзя два ТС в одном доке | `DockAssignmentService` (`@Version` на `Dock` + проверка `OCCUPIED`) | `DockConcurrencyTest.assignSameDockConcurrentlyOnlyOneSucceeds`, `DockConcurrencyTest.optimisticLockDetectsConcurrentModification` |
 | 2 | Нельзя выехать без закрытия визита | FSM: `LOADING -> DEPARTED` — единственное ребро в `DEPARTED` | `VisitStateMachineTest.forbidsDepartingWithoutClosingVisit` |
-| 3 | Нельзя открыть шлагбаум без валидного слота | `VisitService.validateSlotForGate` (`slotId != null` + `YardSlot.BOOKED`) | покрывается `VisitStateMachineTest` + `VisitService` (см. ниже) |
+| 3 | Нельзя открыть шлагбаум без валидного слота | `VisitService.validateSlotForGate` (`slotId != null` + `YardSlot.BOOKED`) | Unit-покрытие FSM — в `VisitStateMachineTest`; сервисная ветка (`validateSlotForGate` → 409) не покрыта отдельным тестом — можно расширить `@SpringBootTest`-кейсом в `OutboxIntegrationTest` |
 | 4 | Переходы только по разрешённым рёбрам | `VisitStateMachine.validateTransition` | `VisitStateMachineTest.*` |
 
 > Инвариант 3 проверяется на уровне сервиса (`validateSlotForGate` бросает
@@ -188,7 +189,7 @@ Grafana-дашборд содержит панель **Rate Limit Rejections** (
 > `/api/visits/stream` открыт, т.к. нативный `EventSource` не умеет слать заголовки
 > (см. «Real-time»). Для строгой авторизации SSE — токен в query-параметре или fetch-based SSE.
 
-Тесты: `SecurityIntegrationTest` (401 без токена, 403 для viewer, 404 для admin на несуществующем визите, login).
+Тесты: `SecurityIntegrationTest` (401 без токена, 403 для viewer, 404 для admin на несуществующем визите, login, `viewerCanListVisits` — успешный список для viewer).
 
 ## Real-time (SSE)
 
