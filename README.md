@@ -15,6 +15,18 @@
 
 ---
 
+## Platform
+
+Часть платформы YMS (монорепа-план: `orchestrator + gateway + assistant + infra`):
+
+| Репозиторий | Роль |
+|-------------|------|
+| [yms-knowledge-assistant](https://github.com/maxter9595/yms-knowledge-assistant) | RAG-ассистент по базе знаний — отвечает на вопросы о домене Orchestrator |
+| [rate-limited-api-gateway](https://github.com/maxter9595/rate-limited-api-gateway) | шлюз с rate limiting (Bucket4j + Redis), проксирует в Orchestrator |
+| [yms-platform-infra](https://github.com/maxter9595/yms-platform-infra) | IaC: Terraform + Helm + ArgoCD + CI/CD |
+
+---
+
 ## Быстрый старт
 
 ```bash
@@ -260,7 +272,7 @@ cd backend && ./mvnw test       # генерирует отчёт
 (фаза `verify`, пороги LINE ≥ 0.60 / BRANCH ≥ 0.40). `mvn test` только генерирует отчёт;
 `mvn verify` дополнительно проверяет пороги покрытия. В CI отчёт загружается как артефакт.
 
-Текущее покрытие: **LINE 66.6% / BRANCH 46.8%** (по `target/site/jacoco/index.html`).
+Текущее покрытие: **LINE 76.2% / BRANCH 58.4%** (49 тестов, по `target/site/jacoco/index.html`).
 
 ## Security (Next.js)
 
